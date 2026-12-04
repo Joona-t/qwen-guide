@@ -14,6 +14,8 @@
 
 **Checks:** `verify.mjs` 458/458 with the freshness gate skipped. The freshness gate itself fails on 8 older claims dated 2026-10-15/16 (now over 45 days), the same 8 with or without this change; re-dating them is a separate pass. Visual: Basalt at desktop and Beige Paper at 375 px screenshotted; no page sideways scroll, tables scroll inside their own box. The breakdown table's middle column and the sizes table's build names were shortened after the first screenshots showed cramped, letter-broken cells.
 
+**RSI:** ~1 h, 3 rebuild rounds -> top loss: I used `####` headings and a raw `<a id>` anchor, which `build.py` does not render (it knows `##` via section markers and `###` only), caught only by the browser check -> fix candidate: `verify.mjs` fails on any `####` or raw `<a id=` in the source; small, worth adding in the next pass.
+
 ## 2026-11-11: BUG: Pages deploy of PR #22 failed to start three times
 
 **Symptom:**
