@@ -8,7 +8,7 @@ It absorbed the earlier **Qwen Local** guide (a 16 GB Mac build companion) in Oc
 
 ## What's in it
 
-**Part 1 — Run Qwen locally.** What a local model actually is. Whether local suits your use case, and how Qwen compares with Gemma, gpt-oss, Ministral, Granite and Llama. Which Qwen3.5 size for which job. What Hugging Face is and how to use it: model cards, file formats, the `hf` command, licenses. Installing Ollama on all three platforms, GPU requirements, first run, thinking mode, other runtimes, using the model from code, and keeping it on your machine. A decode-speed calculator.
+**Part 1 — Run Qwen locally.** What a local model actually is. Whether local suits your use case, and how Qwen compares with Gemma, gpt-oss, Ministral, Granite and Llama. Which Qwen3.5 size for which job. What Hugging Face is and how to use it: model cards, file formats, the `hf` command, licenses. Installing Ollama on all three platforms, GPU requirements, first run, thinking mode, other runtimes, using the model from code, and keeping it on your machine. A decode-speed calculator. A first look at **Qwen4-35B-A3B** (Dec 2026): technical breakdown, what fits where, and why it matters; our own tests are still running.
 
 **Part 2 — Build on it.** Embeddings and rerankers, retrieval over your own notes (RAG) and the upgrades past naive top-k, a Qdrant vector store, memory shared between agents over MCP, the security record and hardening, routing work across a local box, a GPU machine and a hosted model, and a week-by-week build order. A 16 GB budget calculator and a compounding-reliability calculator.
 

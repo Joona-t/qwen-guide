@@ -1,5 +1,21 @@
 # Bugs & Iterations — Qwen, locally
 
+## 2026-12-05: ITER: Qwen4-35B-A3B first look (read, not yet run)
+
+**Why:** Joona asked to update the guide for Qwen 4 (launched 2026-12-04, [HF blog](https://huggingface.co/blog/qwen4)), with a technical breakdown and why it is good and more accessible, and to say plainly that our own tests are still to run.
+
+**Change:**
+- New section "Qwen4-35B-A3B: first look" (`#qwen4`, own contents entry) after "Which Qwen?": status callout listing the open tests, a technical-breakdown table (MoE 256 experts / 8+1 active, 3:1 Gated DeltaNet + Qwen Sparse Attention, 20.5B PLE n-gram table, four residual streams, MTP drafter, vision, `reasoning_effort`), a derived KV-cache figure (20 KiB/token at f16 for the 10 QSA layers, a floor), a sizes table from the ggml-org GGUF file list, card sampling presets, an honest benchmarks paragraph, "why this is good and who it opens the door for", and "the honest catch" (Q4_K_M is 32.9 GB, bigger than Qwen3.8-27B).
+- Stale "no Qwen4 weights yet" lines updated in the intro, landscape table, watch list and the Qwen3.8-27B section.
+
+**Sources, checked 2026-12-05:** the launch post (read in full by a reading agent), the model card README and `config.json` (fetched and the key fields checked by script: 40 layers, hidden 2048, 16/2 heads, head dim 256, 256 experts, 8 per token, vocab 248320, 1,048,576 context, Apache-2.0, sampling presets), and the GGUF tree API (file sizes summed by script). Benchmark scores on the card are an image on a non-HF host and were not read; only the three metadata scores are used.
+
+**Not yet done:** running it on the 3090(s) and a 64 GB Mac; our own quality comparison against Qwen3.8-27B; the oMLX build's size.
+
+**Checks:** `verify.mjs` 458/458 with the freshness gate skipped. The freshness gate itself fails on 8 older claims dated 2026-10-15/16 (now over 45 days), the same 8 with or without this change; re-dating them is a separate pass. Visual: Basalt at desktop and Beige Paper at 375 px screenshotted; no page sideways scroll, tables scroll inside their own box. The breakdown table's middle column and the sizes table's build names were shortened after the first screenshots showed cramped, letter-broken cells.
+
+**RSI:** ~1 h, 3 rebuild rounds -> top loss: I used `####` headings and a raw `<a id>` anchor, which `build.py` does not render (it knows `##` via section markers and `###` only), caught only by the browser check -> fix candidate: `verify.mjs` fails on any `####` or raw `<a id=` in the source; small, worth adding in the next pass.
+
 ## 2026-11-11: BUG: Pages deploy of PR #22 failed to start three times
 
 **Symptom:**
