@@ -1,6 +1,6 @@
 # Qwen, locally: run it, fine-tune it, understand abliteration
 
-> Covers **Qwen3.5** (0.8B / 2B / 4B / 9B) for 8–16 GB machines, **Qwen3.6-27B and Qwen3.8-27B** for 24 GB, **two RTX 3090s** (48 GB), and larger mixture-of-experts models, on an Apple Silicon Mac or a PC with an NVIDIA GPU. Written October 2026 and re-checked **2026-11-03**. Every command, version and number was checked against a primary source, with the date given where it matters: Ollama's and Hugging Face's documentation, PyPI, the `mlx-lm` and Unsloth docs, model cards, arXiv. Anything else is labelled *secondary* (a blog or forum) or *untested*. Fast-moving facts go stale, so re-check versions before you rely on them.
+> Covers **Qwen3.5** (0.8B / 2B / 4B / 9B) for 8–16 GB machines, **Qwen3.6-27B and Qwen3.8-27B** for 24 GB, **two RTX 3090s** (48 GB), larger mixture-of-experts models, and a first look at **Qwen4-35B-A3B** (Dec 2026, still being tested), on an Apple Silicon Mac or a PC with an NVIDIA GPU. Written October 2026 and re-checked **2026-11-03**. Every command, version and number was checked against a primary source, with the date given where it matters: Ollama's and Hugging Face's documentation, PyPI, the `mlx-lm` and Unsloth docs, model cards, arXiv. Anything else is labelled *secondary* (a blog or forum) or *untested*. Fast-moving facts go stale, so re-check versions before you rely on them.
 
 **Who this is for.** Anyone who wants a capable language model on their own machine and wants to understand what they're running. No paid API is involved anywhere, and nothing you do here leaves your computer.
 
@@ -139,7 +139,7 @@ Qwen is one family among many, and "open weights" no longer means "runs on your 
 | Family | Publisher | Laptop sizes (4-bit) | License | Released | Notes |
 |---|---|---|---|---|---|
 | **Qwen3.5** 0.8B / 2B / 4B / 9B | Alibaba | 1.2 / 2.7 / 3.3 / 6.6 GB; 27B at 17 GB needs 24 GB | Apache-2.0 | Feb–Mar 2026 | 200+ languages, text + image input, 256K context, best small tool-caller. This guide's pick for 16 GB. |
-| **Qwen3.8-27B** | Alibaba | 18 GB (Ollama) / 19.0 GB (Q4_K_M GGUF); a 24 GB GPU or a 32 GB+ Mac | Apache-2.0 | Aug 2026 | The newest 27B Qwen (no Qwen4 weights yet): dense, text + image, 256K. Supersedes Qwen3.5-27B and Qwen3.6-27B (17 GB). |
+| **Qwen3.8-27B** | Alibaba | 18 GB (Ollama) / 19.0 GB (Q4_K_M GGUF); a 24 GB GPU or a 32 GB+ Mac | Apache-2.0 | Aug 2026 | The newest 27B Qwen: dense, text + image, 256K. Supersedes Qwen3.5-27B and Qwen3.6-27B (17 GB). |
 | **Gemma 4** E2B / E4B / 12B / 26B-A4B / 31B | Google | 4.3–4.6 / 6.1–6.6 / 7.2–8.0 GB; 26B-A4B and 31B at 16–20 GB need 24 GB | Apache-2.0 | Mar–Jun 2026 | E2B, E4B and the 12B take text, image *and audio*; 26B-A4B and 31B are text + image. 128K context on the small ones, 256K above. Quantization-aware checkpoints hold quality at 4-bit. |
 | **gpt-oss-20b** | OpenAI | 14 GB; tight on 16 GB, fine on 24 GB | Apache-2.0 | Aug 2025 | 21B total, 3.6B active, adjustable reasoning effort, text only, 128K. Still OpenAI's only laptop-size open model; no successor at the 2026-10-15 check. |
 | **Ministral 3** 3B / 8B / 14B | Mistral | 3.0 / 6.0 / 9.1 GB | Apache-2.0 | Dec 2025 | Base, Instruct and Reasoning at each size, 256K, text + image, function calling. Mistral's 2026 open releases (Small 4 at 119B, Medium 3.5 at 128B) are too large for a laptop, so this is still its laptop line. |
@@ -172,7 +172,7 @@ Qwen is one family among many, and "open weights" no longer means "runs on your 
 
 **Why the frontier matters even if you can't run it.** Three reasons. The frontier models are the API fallback for the hard calls a local model can't make. Their labs often ship a small sibling trained the same way (Qwen3.8-27B next to the 2.4T, Gemma 4 E2B next to the 31B). And their licenses are drifting away from MIT and Apache toward custom terms with revenue clauses, which matters the moment you build something on one.
 
-> 📝 **Watch list, checked 2026-11-03.** **Qwen4** was announced on 2026-09-22 as "in training"; Qwen's Hugging Face organisation has no Qwen4 weights yet. **NVIDIA Nemotron 3.5 Bolt 74B-A9B 24GB** is out (Oct 2026, OpenMDW-1.1): 74B total, 9B active, trained with native 2-bit quantization so the GGUF is 22.0 GB, built to fit one 24 GB card. NVIDIA's own vLLM recipe targets A100, H100 and Blackwell; nobody in this guide's sources has run it on a 3090 yet. **JetBrains Mellum2.1**, a 12B-A2.5B coding model, has an official GGUF (7–8 GB, 2026-10-07) and an MTP build (2026-10-30); its benchmark numbers are self-reported. Read each model card before relying on any of them.
+> 📝 **Watch list, checked 2026-11-03 (Qwen4 updated 2026-12-05).** **Qwen4-35B-A3B** shipped on 2026-12-04, Apache-2.0; see [Qwen4-35B-A3B: first look](#qwen4). Our own tests are still running. **NVIDIA Nemotron 3.5 Bolt 74B-A9B 24GB** is out (Oct 2026, OpenMDW-1.1): 74B total, 9B active, trained with native 2-bit quantization so the GGUF is 22.0 GB, built to fit one 24 GB card. NVIDIA's own vLLM recipe targets A100, H100 and Blackwell; nobody in this guide's sources has run it on a 3090 yet. **JetBrains Mellum2.1**, a 12B-A2.5B coding model, has an official GGUF (7–8 GB, 2026-10-07) and an MTP build (2026-10-30); its benchmark numbers are self-reported. Read each model card before relying on any of them.
 
 There are more families than this, and new releases arrive weekly. Treat any table like this one, including this one, as a dated snapshot, and read the model card before you commit to a family.
 
@@ -212,7 +212,7 @@ The sizes are what Ollama downloads for its default tags, which include the visi
 
 ### Qwen3.8-27B, the 24–48 GB pick
 
-[Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (5 Aug 2026, Apache-2.0) is the newest 27B, and Qwen4 has no weights yet (checked 2026-11-03). It is **dense**, so every one of its 27.78 billion weights is read for every token. It takes text, images and video, and has a 262,144-token context, extendable to about 1M with YaRN. Qwen's card warns that YaRN can hurt shorter prompts, so only turn it on when you need it.
+[Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (5 Aug 2026, Apache-2.0) is the newest 27B (checked 2026-11-03). Qwen4 has since shipped as a 35B-A3B mixture-of-experts, not a 27B; see the next section. It is **dense**, so every one of its 27.78 billion weights is read for every token. It takes text, images and video, and has a 262,144-token context, extendable to about 1M with YaRN. Qwen's card warns that YaRN can hurt shorter prompts, so only turn it on when you need it.
 
 It is the third 27B on the same design: Qwen3.5-27B (Feb), Qwen3.6-27B (Apr), Qwen3.8-27B (Aug). All three use 64 layers, where three of every four are linear attention and one is full attention. That is why its KV cache is small for its size (64 KiB per token, see "Tokens, context and the KV cache"). Qwen's own benchmarks put it clearly ahead of Qwen3.6-27B on agent and coding work, and a little ahead on reasoning. These are vendor numbers; no independent evaluation had been published by 2026-11-03:
 
@@ -238,6 +238,66 @@ It thinks by default; see "Thinking mode" for its sampling presets and switches.
 **Other Qwen models you'll see.** `Qwen2.5-Coder` (7B, 14B, 32B) is older but still the best Qwen for editor autocomplete, since it supports fill-in-the-middle. `Qwen3-VL` is a vision line. `Qwen3-Embedding-0.6B` and `Qwen3-Reranker` are for search and retrieval. `Qwen3Guard` is a safety classifier. None of these are needed to get started.
 
 > ✅ **Checkpoint.** You know the exact tag you'll pull, for example `qwen3.5:9b`, and it fits your memory with room left for context.
+
+<!-- section id="qwen4" toc="Qwen4 first look" kicker="Part 1 · Run Qwen locally" -->
+## Qwen4-35B-A3B: first look (Dec 2026, still being tested)
+
+> 🎯 **You'll have:** what Qwen4 changes, whether it fits your machine, and what we still have to test · about 10 min
+
+> 🧪 **Status, 2026-12-05: read, not yet run.** Everything below comes from Qwen's [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), its `config.json`, the [ggml-org GGUF page](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and the [Hugging Face launch post](https://huggingface.co/blog/qwen4) (4 Dec 2026). We have **not** run it on our own machines yet. Still to test: speed and memory on one RTX 3090 with experts offloaded to RAM, on two 3090s, and on a 64 GB Mac; quality against Qwen3.8-27B on our own task set; tool calling and vision; and how long contexts behave in practice. Numbers marked *derived* are worked out from the config, not measured. This section will change when those tests land.
+
+[Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) is the first Qwen4 model, and the only one so far. It is a **mixture-of-experts** model that takes text, images and video, licensed **Apache-2.0**, with a **1,048,576-token native context** (no YaRN needed). The name hides a new kind of size: the card lists "35B with 3B activated, plus 20B n-gram embedding and 2B MTP", about 57B stored in all.
+
+### Technical breakdown
+
+| Part | What it is | Why it matters on your machine |
+|---|---|---|
+| **35B MoE, ~3.8B active** | 256 experts; 8 + 1 shared per token | Experts are 512 wide. Each token reads only ~3.8B weights, so it decodes at roughly the speed of a 4B model while holding a 35B model's knowledge |
+| **40 layers in a 3:1 pattern** | 3 Gated DeltaNet, then 1 sparse attention, ×10 | Each layer is followed by the MoE. Three of every four keep a fixed-size memory instead of a growing KV cache |
+| **Qwen Sparse Attention (QSA)** | Each token attends to at most ~2,048 picked tokens | An indexer averages keys in groups of 4 and picks up to 512 groups per query, so attention cost per token stops growing with the full context. That is what makes 1M tokens practical (16 query heads, 2 KV heads, head size 256) |
+| **Per-Layer N-gram Embedding (PLE), 20.5B** | A lookup table in layer 2, 16 rows per token | Rows are keyed on the last two and three tokens. Lookups, not matrix maths: almost no compute, and the table can be lazy-loaded (llama.cpp `--lazy-mode auto`) or offloaded to SSD (oMLX) |
+| **Four residual streams** | Four 2,048-wide copies per token | Learned gates mix them before each block. Part of how a 2,048-wide model stays competitive; no runtime cost you need to manage |
+| **MTP drafter, 2B** | Built-in draft head, separate GGUF | Free speculative decoding: the launch post reports +22% generation speed with llama.cpp on an Apple M5 at Q4 |
+| **Vision** | 27-layer ViT; video at 2 fps | Images are cut into 16×16 patches, merged 2×2. Same multimodal input as Qwen3.8-27B |
+| **`reasoning_effort`** | `xhigh`, `high`, `low`, `off` | Pay for thinking only when the question needs it, instead of on/off. Default is `high`; `enable_thinking=False` equals `off` |
+
+**KV cache, derived.** Only the 10 QSA layers keep a growing cache: 10 layers × 2 KV heads × 256 × (K + V) × 2 bytes = **20 KiB per token at f16**, against 64 KiB for Qwen3.8-27B. That is 2.5 GiB at 128K tokens and about 20 GiB at the full 1M. This leaves out the indexer's own key cache and the DeltaNet layers' fixed state, so treat it as a floor until we measure it.
+
+### Sizes and where it fits
+
+GGUF builds are from `ggml-org/Qwen4-35B-A3B-GGUF`; sizes are from its file list on 2026-12-05.
+
+| Build | Size | Fits |
+|---|---|---|
+| GGUF `Q2_K` | 27.9 GB | 32 GB of GPU memory, or one 24 GB card with experts in RAM |
+| GGUF `Q4_K_M` | 32.9 GB, + 1.07 GB MTP, + 0.61 GB vision | Two 24 GB cards; a 64 GB Mac; one 24 GB card only with experts offloaded to RAM (*untested*) |
+| GGUF `Q8_0` | 49.0 GB, + 2.01 GB MTP | Two 3090s only at short context; better on 64 GB+ unified memory |
+| MLX `oQ4e` (mlx-community) | not checked yet | Apple Silicon via oMLX (image input, MTP, PLE offload to SSD) |
+| BF16 / FP8 (Qwen) | ~114 GB / FP8 smaller | Data-centre GPUs; the launch post's vLLM and SGLang recipes use one H200 |
+
+The GGUF needs a llama.cpp build with `qwen4_moe` support ([PR #33626](https://github.com/ggml-org/llama.cpp/pull/33626)). `mlx-lm` support is "on its way" per the launch post, not merged. Neither the post nor the card mentions an Ollama tag yet, so this is a llama.cpp, LM Studio, oMLX or vLLM model for now.
+
+```bash
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M
+```
+
+**Sampling, from the model card.** Thinking: `temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0`. Non-thinking: `temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5`. vLLM and SGLang use `--reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice`.
+
+### Benchmarks: what we can and can't say
+
+Qwen's card publishes its scores as an image, not text, and its new benchmark versions (Terminal Bench 4.1, FrontierCode-AA 2.0, APEX-Agents v1.1) mostly don't match the ones in the Qwen3.8-27B table above. The card's metadata lists three numbers: **GPQA Diamond 86.9**, **Deep SWE 61.8**, **Terminal Bench 4.1 21.2**. GPQA Diamond is the only one we can line up: Qwen3.8-27B reports 89.2, so on science reasoning the new model is close but not ahead. The launch post says it is "comparable to" the larger Qwen3.8-Flash-Next "or even better in some tasks". All vendor-reported, no independent evaluation yet. Our own comparison on a fixed task set is one of the open tests.
+
+### Why this is good, and who it opens the door for
+
+- **Speed on ordinary hardware.** A dense 27B reads all ~19 GB of its 4-bit weights for every token, which caps a 3090 near 49 t/s. Qwen4 reads roughly 2–2.5 GB of weights per token at 4-bit (*derived*), so the bandwidth ceiling is several times higher, and MTP adds more on top. Slower memory hurts it far less: a Mac, an older card or a CPU-RAM split stays usable where a dense 27B crawls.
+- **Offload that actually works.** Because only 8 of 256 experts run per token, the experts can live in system RAM while attention and the shared expert stay on the GPU. That is how a 24 GB card, or a 16 GB one with plenty of RAM, can run a model larger than its VRAM. The PLE table is lookups, so it can sit on disk or in RAM at almost no speed cost.
+- **Long context without a big GPU.** At about 20 KiB per token (*derived*), 128K tokens of context costs about 2.5 GiB, a third of what Qwen3.8-27B needs. Whole books, codebases or long agent transcripts become a home-hardware job.
+- **Thinking you can dial.** `reasoning_effort` lets a quick question skip the `<think>` block and a hard one spend more, which matters most on slow hardware where every token is felt.
+- **Open and free to build on.** Apache-2.0, with official GGUF, MLX, FP8 and BF16 builds on day one and recipes for llama.cpp, MLX, vLLM, SGLang and TRL. Nothing to pay, nothing to sign up for.
+
+**The honest catch.** "On-device" does not mean small. The Q4_K_M file is 32.9 GB, bigger than Qwen3.8-27B's 19 GB, and it does not fit a 16 GB machine without offloading most of it. It is more accessible in **speed per pound of hardware**, not in disk or total memory. If you have 8–16 GB and no spare RAM, Qwen3.5-4B and 9B are still your models.
+
+> ✅ **Checkpoint.** You know whether your machine can hold Qwen4-35B-A3B (fully on GPU, split with RAM, or not yet), and that our own measurements are still to come.
 
 <!-- section id="huggingface" toc="Hugging Face" kicker="Part 1 · Run Qwen locally" -->
 ## Hugging Face: where the models live
