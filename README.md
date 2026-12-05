@@ -8,7 +8,7 @@ It absorbed the earlier **Qwen Local** guide (a 16 GB Mac build companion) in Oc
 
 ## What's in it
 
-**Part 1 — Run Qwen locally.** What a local model actually is. Whether local suits your use case, and how Qwen compares with Gemma, gpt-oss, Ministral, Granite and Llama. Which Qwen3.5 size for which job. What Hugging Face is and how to use it: model cards, file formats, the `hf` command, licenses. Installing Ollama on all three platforms, GPU requirements, first run, thinking mode, other runtimes, using the model from code, and keeping it on your machine. A decode-speed calculator. A first look at **Qwen4-35B-A3B** (Dec 2026): technical breakdown, what fits where, and why it matters; our own tests are still running.
+**Part 1 — Run Qwen locally.** What a local model actually is. Whether local suits your use case, and how Qwen compares with Gemma, gpt-oss, Ministral, Granite and Llama. Which Qwen for which machine, from Qwen3.5 on 8–16 GB to **Qwen4-35B-A3B**, the newest Qwen (Dec 2026), on a 24 GB card or Mac with its lookup table on SSD. What Hugging Face is and how to use it: model cards, file formats, the `hf` command, licenses. Installing Ollama on all three platforms, GPU requirements, first run, thinking mode, other runtimes, using the model from code, and keeping it on your machine. A decode-speed calculator. A **Qwen4 first look**: technical breakdown, what fits where, why it is more accessible, and the first independent score; our own tests are still running.
 
 **Part 2 — Build on it.** Embeddings and rerankers, retrieval over your own notes (RAG) and the upgrades past naive top-k, a Qdrant vector store, memory shared between agents over MCP, the security record and hardening, routing work across a local box, a GPU machine and a hosted model, and a week-by-week build order. A 16 GB budget calculator and a compounding-reliability calculator.
 
@@ -16,7 +16,7 @@ It absorbed the earlier **Qwen Local** guide (a 16 GB Mac build companion) in Oc
 
 **Part 4 — Abliteration.** How refusal removal works, what later research found, the measured capability cost, a full responsibility-and-safety section with a decision check, the three local routes (published models, Heretic, by hand), and how to evaluate the result.
 
-Each part ends with a **Learn more** list. A **Reference** section has a free learning path, **papers worth reading** with prompts for having your agent read them and find new ones, troubleshooting, sources and caveats. Every command and number was checked against a primary source in **October 2026**; anything that isn't is labelled *secondary* or *untested*.
+Each part ends with a **Learn more** list. A **Reference** section has a free learning path, **papers worth reading** with prompts for having your agent read them and find new ones, troubleshooting, sources and caveats. Every command and number was checked against a primary source between **October and December 2026** (versions, the model landscape and Qwen4 on 2026-12-05); anything that isn't is labelled *secondary* or *untested*.
 
 ## Editing
 
@@ -36,6 +36,6 @@ The page uses an editorial layout modelled on the Raw Thought reader: flat paper
 
 ## License
 
-MIT. Qwen3.5 model weights are Apache-2.0 and are not included here.
+MIT. Qwen model weights (Qwen3.5, Qwen3.8-27B, Qwen4-35B-A3B) are Apache-2.0 and are not included here.
 
 100% local · no paid API · made for neurodivergent builders 🐺

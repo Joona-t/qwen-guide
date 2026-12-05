@@ -1,11 +1,12 @@
 <div class="calc" id="calc-quant">
   <h3>What does each quant cost and buy?</h3>
-  <p class="csub">Pick a model, a quant and your hardware. File sizes are the real GGUF files (Unsloth and ggml-org repos, checked 2026-11-03). Bits per weight is <code>size × 8 ÷ parameters</code>, the speed ceiling is <code>bandwidth ÷ bytes read per token</code>, and the context is whatever memory is left ÷ the model's KV cost per token.</p>
+  <p class="csub">Pick a model, a quant and your hardware. File sizes are the real GGUF files (Unsloth and ggml-org repos, checked 2026-11-03; Qwen4 2026-12-05). Bits per weight is <code>size × 8 ÷ parameters</code>, the speed ceiling is <code>bandwidth ÷ bytes read per token</code>, and the context is whatever memory is left ÷ the model's KV cost per token.</p>
   <div class="calc__row">
     <div class="field"><label for="qmodel">Model</label>
       <select id="qmodel">
         <option value="q9">Qwen3.5-9B (dense, 9.65B)</option>
         <option value="q27" selected>Qwen3.8-27B (dense, 27.78B)</option>
+        <option value="q4">Qwen4-35B-A3B (MoE, 56B stored, 3.8B active)</option>
         <option value="q122">Qwen3.5-122B-A10B (MoE, 125.1B, 10B active)</option>
       </select></div>
     <div class="field"><label for="qquant">Quant</label><select id="qquant"></select></div>
@@ -27,5 +28,5 @@
     <div class="outline" id="qSpeed"></div>
     <div class="outline" id="qCtx"></div>
   </div>
-  <p class="calc__caveat"><strong>Estimates, not measurements.</strong> Usable memory is VRAM minus 1 GB per card, or 75% of a Mac's memory. The vision projector (0.6–0.9 GB) is not counted. KV costs come from each model's <code>config.json</code>: 32 KiB per token for the 9B, 64 KiB for the 27B, 24 KiB for the 122B at f16, half that at q8_0. For the MoE model the speed ceiling scales the file by 10 ÷ 125 active weights, which ignores the always-read attention layers, so treat it as rough. Two cards in layer split take turns per token, so the ceiling uses one card's bandwidth. Context is capped at the 262,144-token native window.</p>
+  <p class="calc__caveat"><strong>Estimates, not measurements.</strong> Usable memory is VRAM minus 1 GB per card, or 75% of a Mac's memory. The vision projector (0.6–0.9 GB) is not counted. KV costs come from each model's <code>config.json</code>: 32 KiB per token for the 9B, 64 KiB for the 27B, 24 KiB for the 122B and 20 KiB for Qwen4 at f16, half that at q8_0. Qwen4's figure counts only its 10 sparse-attention layers, so it is a floor. For the MoE models the speed ceiling scales the file by the active share (10 ÷ 125, or 3.8 ÷ 56 for Qwen4, whose stored total includes a 20.5B lookup table), which ignores the always-read attention layers, so treat it as rough. Qwen4's MTP draft file is not counted, and its sizes are whole files: keeping its 20.5B lookup table on SSD (Unsloth's method, see "Qwen4 first look") takes roughly a third off what has to sit in memory. Two cards in layer split take turns per token, so the ceiling uses one card's bandwidth. Context is capped at each model's native window: 262,144 tokens, or 1,048,576 for Qwen4.</p>
 </div>
