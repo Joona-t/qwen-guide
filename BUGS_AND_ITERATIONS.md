@@ -1,5 +1,26 @@
 # Bugs & Iterations — Qwen, locally
 
+## 2026-12-05: BUG + ITER: Qwen4 everywhere, and a full freshness audit
+
+**Symptom (Joona, from a screenshot of the hero):** the Qwen4 first look (PR #24) went live, but the hero still said "from Qwen3.5 on a laptop to Qwen3.8-27B". Pick your path, Which Qwen and the "Covers" line also ended at Qwen3.8-27B. The audit then found two wrong claims in PR #24 itself: "no Ollama tag yet" (`qwen4:35b-a3b` shipped with Ollama v0.40.21 on 2026-12-04), and "doesn't fit 24 GB" (Unsloth keeps the 20.5B lookup table, the "engram", on SSD, so 4-bit runs in 21–25 GB of RAM + VRAM).
+
+**Root cause:** I added a section instead of auditing every place the guide recommends a model, and I sourced fit and availability from the model card and one GGUF page, not from the runtimes (Ollama library, Unsloth guide, LM Studio) where those are decided.
+
+**Check that makes it impossible:** `verify.mjs` 2b finds the newest `QwenN-` named anywhere in the source and fails unless the hero, Pick your path and the opening "Covers" line all name it. It failed on the live hero ("must name the newest Qwen generation (Qwen4-)") before the fix.
+
+**Change:**
+- Hero, wordmark (Dec 2026), Covers line, Pick your path (Mac 24–32 GB, Mac 64 GB+, 24 GB NVIDIA, two 3090s), Which Qwen (intro + table row), landscape table, one-3090 and two-3090 tables, smaller cards, Thinking mode (`reasoning_effort`, card presets), vLLM note (no Qwen4 build fits 48 GB in vLLM yet), fine-tuning table (Unsloth recipe, no memory figure), glossary (Engram, PLE, QSA).
+- Qwen4 section rewritten: Ollama tag, Unsloth `UD-IQ4_XS` with the table on SSD for 24 GB, Unsloth's RAM+VRAM table, MLX sizes, FP8 60.2 GB, Unsloth and Artificial Analysis speeds, the first independent score (Artificial Analysis Intelligence Index 25, top of 17 open models 4B–40B, "very verbose"), and a revised honest catch.
+- Quant calculator: Qwen4-35B-A3B (Q2_K / Q4_K_M / Q8_0, 3.8B active of 56B stored, 20 KiB/token KV floor), with a per-model context cap (1,048,576 for Qwen4 instead of the fixed 262,144); 7 new tests.
+- Freshness: Ollama v0.40.21, vLLM v0.34.0, Qdrant v1.20.3, mcp-memory-service v13.2.2, llama.cpp v1.1.1 (added Qwen4); Qwen3.5-9B sampling, llama-bench flags, Unsloth LoRA figures and the M4 search re-checked and re-dated; landscape re-checked for new releases (Inkling-2-Mini added; watch list: MiniMax M4 API-only, Nemotron 3.5 Bolt E2B, Mellum2.1 Instruct, Kimi K3.1-Pro).
+
+- Runtimes table re-checked: llama.cpp `-sm row` is deprecated and `tensor` experimental; KoboldCpp multi-GPU is documented (CUDA only); learning links all return 200 (DeepLearning.AI short courses now redirect to a priced catalogue, so their free status is marked unclear).
+
+**Checks:** `verify.mjs` 481/481 with the freshness gate on (it had been failing on 8 dated claims since mid-November); `check_papers.py` 35/35. No page sideways scroll at 375 px in all 9 themes and all 3 fonts; screenshots: Basalt desktop hero, Seoul Y2K phone hero and Qwen4 sizes table, Seoul Y2K desktop Pick your path.
+
+**RSI:** ~2.5 h, 4 agents -> top loss: PR #24 shipped without auditing the guide's other recommendation surfaces, so the hero went stale and two claims were wrong within a day -> fixed by the `verify.mjs` 2b scope check (fails on the past hero) and by sourcing fit/availability from the runtimes, not only the model card.
+
+**Workflow record:** 4 Sonnet research agents (Qwen4 ecosystem; versions and stale claims; landscape since 2026-11-03; runtimes table and learning links). Two agent claims were wrong and not used: llama.cpp v0.8.0 "does not exist" (the GitHub API shows it, 2026-10-28), and vLLM GGUF "no longer experimental" (vLLM's GGUF doc still says "highly experimental", via a plugin). Every number used was re-checked by me against the source (GitHub/PyPI/HF APIs, Ollama pages, Unsloth guide, Artificial Analysis) except where marked. 
 ## 2026-12-05: ITER: Qwen4-35B-A3B first look (read, not yet run)
 
 **Why:** Joona asked to update the guide for Qwen 4 (launched 2026-12-04, [HF blog](https://huggingface.co/blog/qwen4)), with a technical breakdown and why it is good and more accessible, and to say plainly that our own tests are still to run.
