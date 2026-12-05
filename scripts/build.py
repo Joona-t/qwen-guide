@@ -253,7 +253,7 @@ def build():
   <a class="wordmark" href="#top" aria-label="Qwen, locally, back to top">
     <img src="{mascot}" alt="Sparky, the LoveSpark wolf mascot">
     <img class="wordmark-ankh" src="{ankh}" alt="" aria-hidden="true">
-    <span class="wordmark-text"><span class="wordmark-title">Qwen, locally</span><span class="wordmark-sub">A LoveSpark guide · Nov 2026</span></span>
+    <span class="wordmark-text"><span class="wordmark-title">Qwen, locally</span><span class="wordmark-sub">A LoveSpark guide · Dec 2026</span></span>
   </a>
   <nav class="topnav" aria-label="Main navigation">
     <a href="#run-basics">Run</a>
@@ -278,7 +278,7 @@ def build():
     <p class="eyebrow"><span class="rule"></span>A guide to local models</p>
     <h1 id="hero-title">Qwen,<br>locally</h1>
     <p class="hero-dates">Run it · build on it · fine-tune it · understand abliteration</p>
-    <p class="hero-description">A first-principles guide to running Qwen on your own machine, from Qwen3.5 on a laptop to Qwen3.8-27B on one or two 24 GB GPUs, in four parts: choose and run a local model, build retrieval and shared memory for your agents on it, fine-tune it with LoRA, and understand what abliteration does and costs. Mac, Linux or Windows. No paid API, no accounts, nothing leaves your computer.</p>
+    <p class="hero-description">A first-principles guide to running Qwen on your own machine, from Qwen3.5 on a laptop to Qwen3.8-27B and the new Qwen4-35B-A3B on one or two 24 GB GPUs or a 64 GB Mac, in four parts: choose and run a local model, build retrieval and shared memory for your agents on it, fine-tune it with LoRA, and understand what abliteration does and costs. Mac, Linux or Windows. No paid API, no accounts, nothing leaves your computer.</p>
     <div class="hero-actions">
       <a class="button" href="#start">Start reading <span aria-hidden="true">→</span></a>
       <a class="text-link" href="#run-basics">Part 1 · Run →</a>
