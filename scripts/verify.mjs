@@ -77,7 +77,24 @@ for (const a of [-3, 0, 3.9, 4, 5, 5.1, 10, 1e6]) ok(M.wiredProgram(a) === M.wir
 { const m = M.QMODELS.q122, r = M.quantCalc({ params: m.params, active: m.active, kvKiB: m.kvKiB, size: 44.7, kind: 'nv', mem: 48, bw: 936, cards: 2, kvType: 'f16' });
   ok(r.fits && Math.abs(r.left - 1.3) < 1e-9, '122B IQ3_XXS leaves 1.3 GB on two 3090s'); near(r.ceiling, 936 / (44.7 * 10 / 125.09));
   ok(!M.quantCalc({ params: m.params, active: m.active, kvKiB: m.kvKiB, size: 76.5, kind: 'nv', mem: 48, bw: 936, cards: 2, kvType: 'f16' }).fits, '122B Q4_K_M needs RAM offload'); }
+{ const m = M.QMODELS.q4, q4 = m.quants.find(q => q[0] === 'Q4_K_M')[1];
+  ok(q4 === 32.9 && m.kvKiB === 20 && m.maxCtx === 1048576 && m.active === 3.8, 'Qwen4-35B-A3B constants');
+  const base = { params: m.params, active: m.active, kvKiB: m.kvKiB, maxCtx: m.maxCtx, size: q4, kvType: 'f16' };
+  ok(!M.quantCalc({ ...base, kind: 'nv', mem: 24, bw: 936, cards: 1 }).fits, 'Qwen4 Q4_K_M does not fit one 3090');
+  const two = M.quantCalc({ ...base, kind: 'nv', mem: 48, bw: 936, cards: 2 });
+  ok(two.fits && two.ctx === Math.floor(13.1e9 / 20480), 'Qwen4 Q4_K_M on two 3090s: 13.1 GB / 20 KiB, under the 1M cap');
+  near(two.ceiling, 936 / (32.9 * 3.8 / 56));
+  ok(M.quantCalc({ ...base, size: 49.0, kind: 'mac', mem: 128, bw: 546, cards: 1 }).ctx === 1048576, 'Qwen4 context capped at its own 1M window, not 262K'); }
 for (const [k, m] of Object.entries(M.QMODELS)) { ok(m.quants.some(q => q[0] === 'Q4_K_M'), `${k} has a Q4_K_M default`); for (let i = 1; i < m.quants.length; i++) ok(m.quants[i][1] > m.quants[i-1][1], `${k} quants sorted by size`); }
+
+// 2b. scope can't lag the newest model (2026-12-05: Qwen4 shipped but the hero still ended at Qwen3.8-27B)
+{ const vers = [...md.matchAll(/Qwen(\d+(?:\.\d+)?)-\d/g)].map(x => parseFloat(x[1]));
+  const newest = Math.max(...vers), tag = `Qwen${newest}-`;
+  const hero = (html.match(/<p class="hero-description">([\s\S]*?)<\/p>/) || [, ''])[1];
+  ok(hero.includes(tag), `hero description must name the newest Qwen generation in the guide (${tag}); it does not`);
+  const path = md.slice(md.indexOf('### Pick your path'), md.indexOf('Or start from what you want to do'));
+  ok(path.includes(tag), `"Pick your path" must offer the newest Qwen generation (${tag})`);
+  ok(md.split('\n', 4).join('\n').includes(tag), `the opening "Covers" line must name ${tag}`); }
 
 // 3. page integrity
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);

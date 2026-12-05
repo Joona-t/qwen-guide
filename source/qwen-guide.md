@@ -1,6 +1,6 @@
 # Qwen, locally: run it, fine-tune it, understand abliteration
 
-> Covers **Qwen3.5** (0.8B / 2B / 4B / 9B) for 8–16 GB machines, **Qwen3.6-27B and Qwen3.8-27B** for 24 GB, **two RTX 3090s** (48 GB), larger mixture-of-experts models, and a first look at **Qwen4-35B-A3B** (Dec 2026, still being tested), on an Apple Silicon Mac or a PC with an NVIDIA GPU. Written October 2026 and re-checked **2026-11-03**. Every command, version and number was checked against a primary source, with the date given where it matters: Ollama's and Hugging Face's documentation, PyPI, the `mlx-lm` and Unsloth docs, model cards, arXiv. Anything else is labelled *secondary* (a blog or forum) or *untested*. Fast-moving facts go stale, so re-check versions before you rely on them.
+> Covers **Qwen4-35B-A3B**, the newest Qwen (4 Dec 2026, our own tests still running), for two 24 GB GPUs or a 64 GB Mac; **Qwen3.5** (0.8B / 2B / 4B / 9B) for 8–16 GB machines; **Qwen3.6-27B and Qwen3.8-27B** for 24 GB; **two RTX 3090s** (48 GB); and larger mixture-of-experts models, on an Apple Silicon Mac or a PC with an NVIDIA GPU. Written October 2026 and re-checked **2026-11-03**. Every command, version and number was checked against a primary source, with the date given where it matters: Ollama's and Hugging Face's documentation, PyPI, the `mlx-lm` and Unsloth docs, model cards, arXiv. Anything else is labelled *secondary* (a blog or forum) or *untested*. Fast-moving facts go stale, so re-check versions before you rely on them.
 
 **Who this is for.** Anyone who wants a capable language model on their own machine and wants to understand what they're running. No paid API is involved anywhere, and nothing you do here leaves your computer.
 
@@ -21,11 +21,11 @@ New to these words? Start with [Start from zero](#start-zero) and come back. In 
 | Your hardware | Memory rule | First model to run | Runtime | Read next |
 |---|---|---|---|---|
 | Mac, 16 GB | About 12 GB usable | `qwen3.5:4b` (3.3–4.0 GB), then `qwen3.5:9b` (6.6–7.6 GB) | Ollama | [Install Ollama](#install), [Which Qwen?](#models), [Tokens, context and the KV cache](#tokens) |
-| Mac, 24–32 GB | About 18–24 GB usable | `qwen3.5:9b`; on 32 GB, try Qwen3.8-27B at 4-bit (18 GB) | Ollama | [Which Qwen?](#models), [Tokens, context and the KV cache](#tokens), [Benchmark your machine](#bench) |
-| Mac, 64 GB+ | About 48 GB usable at 64 GB | Qwen3.8-27B at 4-bit, or Qwen3.6-35B-A3B (22.1 GB at Q4) | Ollama or LM Studio (MLX) | [Which Qwen?](#models), [Faster and smaller](#faster), [Benchmark your machine](#bench) |
+| Mac, 24–32 GB | About 18–24 GB usable | `qwen3.5:9b`; on 32 GB, Qwen3.8-27B at 4-bit (18 GB) or Qwen4-35B-A3B `UD-IQ4_XS` with its lookup table on SSD (*untested*) | Ollama; llama.cpp for Qwen4 on SSD | [Which Qwen?](#models), [Tokens, context and the KV cache](#tokens), [Benchmark your machine](#bench) |
+| Mac, 64 GB+ | About 48 GB usable at 64 GB | `qwen4:35b-a3b` (36–37 GB, the newest Qwen; see [Qwen4 first look](#qwen4)), or Qwen3.8-27B at 4-bit | Ollama (v0.40.21+ for Qwen4), LM Studio or oMLX | [Qwen4 first look](#qwen4), [Which Qwen?](#models), [Faster and smaller](#faster), [Benchmark your machine](#bench) |
 | NVIDIA, 8–16 GB | VRAM minus about 1 GB, minus the KV cache | `qwen3.5:4b` on 8 GB, `qwen3.5:9b` on 12–16 GB | Ollama, then llama.cpp for MoE offload | [Install Ollama](#install), [Running on an NVIDIA PC](#nvidia-pc), [Faster and smaller](#faster) |
-| RTX 3090 / 4090, 24 GB | About 23 GB, minus the KV cache | Qwen3.8-27B Q4_K_M (19 GB, ~4 GB left) | Ollama, then llama.cpp; Linux recommended | [Linux for local AI](#linux), [Running on an NVIDIA PC](#nvidia-pc), [Quantization](#quant), [Tokens, context and the KV cache](#tokens), [Benchmark your machine](#bench) |
-| Two RTX 3090s, 48 GB | About 46 GB (1 GB off each card), minus the KV cache, split across both cards | Qwen3.8-27B Q8_0 (28.6 GB) or Qwen3.6-35B-A3B Q8_0 (36.9 GB) | Linux, then llama.cpp `-sm tensor` or vLLM (Ollama would use one card at a time) | [Linux for local AI](#linux), [vLLM vs Ollama](#vllm), [Running on an NVIDIA PC](#nvidia-pc), [Bigger than 27B](#nvidia-pc), [Benchmark your machine](#bench) |
+| RTX 3090 / 4090, 24 GB | About 23 GB, minus the KV cache | Qwen3.8-27B Q4_K_M (19 GB, ~4 GB left); or Qwen4-35B-A3B `UD-IQ4_XS` with its lookup table on SSD (Unsloth's pick for 24 GB; *untested here*) | Ollama, then llama.cpp; Linux recommended | [Linux for local AI](#linux), [Running on an NVIDIA PC](#nvidia-pc), [Quantization](#quant), [Tokens, context and the KV cache](#tokens), [Benchmark your machine](#bench) |
+| Two RTX 3090s, 48 GB | About 46 GB (1 GB off each card), minus the KV cache, split across both cards | Qwen4-35B-A3B Q4_K_M (32.9 GB, ~13 GB left for context; or `qwen4:35b-a3b` on Ollama), or Qwen3.8-27B Q8_0 (28.6 GB) | Linux, then llama.cpp `-sm tensor` or vLLM (Ollama would use one card at a time) | [Qwen4 first look](#qwen4), [Linux for local AI](#linux), [vLLM vs Ollama](#vllm), [Running on an NVIDIA PC](#nvidia-pc), [Bigger than 27B](#nvidia-pc), [Benchmark your machine](#bench) |
 | AMD, Intel Arc or CPU-only | Same as discrete GPU; CPU-only uses system RAM | `qwen3.5:4b`, or `qwen3.5:2b` on CPU | Ollama | [Install Ollama](#install) (this guide covers these briefly) |
 
 > ◆ **AMD, Intel Arc and CPU-only get a short treatment here.** Ollama supports AMD cards through the ROCm v7 driver on Linux, and on Windows through a ROCm v7 / HIP7 driver stack for the Radeon RX 7600 to 7900 and PRO W7500 to W7900. Other GPUs, Intel included, can use Ollama's Vulkan backend on Windows and Linux. With no usable GPU, Ollama runs on the CPU, which works but is slow. The rest of this guide is tested against Apple Silicon and NVIDIA only.
@@ -130,16 +130,18 @@ Many good setups use both: a local model for the private, repetitive and fast wo
 
 **Write your use case down in one sentence** before choosing anything. "Summarise my meeting transcripts into action items, offline, on my laptop" points at a different model and runtime than "help me write Rust in my editor" or "answer questions over 2,000 PDFs."
 
-### The local landscape, October 2026
+### The local landscape, December 2026
 
-Qwen is one family among many, and "open weights" no longer means "runs on your laptop." The smallest current GLM-5.x is 320B parameters; Kimi K3 is 2.8 trillion. So this section is two tables: what fits a laptop, and the open-weight frontier you reach through an API. Every row was checked against the publisher's model card or Ollama's library page on **2026-10-15**. The sizes are 4-bit downloads as Ollama or the official GGUF repo lists them.
+Qwen is one family among many, and "open weights" no longer means "runs on your laptop." The smallest current GLM-5.x is 320B parameters; Kimi K3 is 2.8 trillion. So this section is two tables: what fits a laptop, and the open-weight frontier you reach through an API. Every row was checked against the publisher's model card or Ollama's library page on **2026-10-15**, and the tables were re-checked for new releases and licence changes on **2026-12-05**. The sizes are 4-bit downloads as Ollama or the official GGUF repo lists them.
 
 **Fits a laptop** (16 GB with headroom, or 24 GB):
 
 | Family | Publisher | Laptop sizes (4-bit) | License | Released | Notes |
 |---|---|---|---|---|---|
 | **Qwen3.5** 0.8B / 2B / 4B / 9B | Alibaba | 1.2 / 2.7 / 3.3 / 6.6 GB; 27B at 17 GB needs 24 GB | Apache-2.0 | Feb–Mar 2026 | 200+ languages, text + image input, 256K context, best small tool-caller. This guide's pick for 16 GB. |
+| **Qwen4-35B-A3B** | Alibaba | 36–37 GB (Ollama); ~20.5 GB with its lookup table on SSD (Unsloth `UD-IQ4_XS`), so a 24 GB GPU or Mac | Apache-2.0 | Dec 2026 | The newest Qwen: MoE with 3.8B active, a 20.5B n-gram lookup table, text + image + video, 1M context. [First look](#qwen4). |
 | **Qwen3.8-27B** | Alibaba | 18 GB (Ollama) / 19.0 GB (Q4_K_M GGUF); a 24 GB GPU or a 32 GB+ Mac | Apache-2.0 | Aug 2026 | The newest 27B Qwen: dense, text + image, 256K. Supersedes Qwen3.5-27B and Qwen3.6-27B (17 GB). |
+| **Inkling-2-Mini** | Thinking Machines | 19–20 GB (Ollama), 24 GB machines only | Apache-2.0 | Nov 2026 | 26B total, 5B active, text + image, 1M context. New since the last check (2026-11-17); not yet tested here. |
 | **Gemma 4** E2B / E4B / 12B / 26B-A4B / 31B | Google | 4.3–4.6 / 6.1–6.6 / 7.2–8.0 GB; 26B-A4B and 31B at 16–20 GB need 24 GB | Apache-2.0 | Mar–Jun 2026 | E2B, E4B and the 12B take text, image *and audio*; 26B-A4B and 31B are text + image. 128K context on the small ones, 256K above. Quantization-aware checkpoints hold quality at 4-bit. |
 | **gpt-oss-20b** | OpenAI | 14 GB; tight on 16 GB, fine on 24 GB | Apache-2.0 | Aug 2025 | 21B total, 3.6B active, adjustable reasoning effort, text only, 128K. Still OpenAI's only laptop-size open model; no successor at the 2026-10-15 check. |
 | **Ministral 3** 3B / 8B / 14B | Mistral | 3.0 / 6.0 / 9.1 GB | Apache-2.0 | Dec 2025 | Base, Instruct and Reasoning at each size, 256K, text + image, function calling. Mistral's 2026 open releases (Small 4 at 119B, Medium 3.5 at 128B) are too large for a laptop, so this is still its laptop line. |
@@ -172,7 +174,7 @@ Qwen is one family among many, and "open weights" no longer means "runs on your 
 
 **Why the frontier matters even if you can't run it.** Three reasons. The frontier models are the API fallback for the hard calls a local model can't make. Their labs often ship a small sibling trained the same way (Qwen3.8-27B next to the 2.4T, Gemma 4 E2B next to the 31B). And their licenses are drifting away from MIT and Apache toward custom terms with revenue clauses, which matters the moment you build something on one.
 
-> 📝 **Watch list, checked 2026-11-03 (Qwen4 updated 2026-12-05).** **Qwen4-35B-A3B** shipped on 2026-12-04, Apache-2.0; see [Qwen4-35B-A3B: first look](#qwen4). Our own tests are still running. **NVIDIA Nemotron 3.5 Bolt 74B-A9B 24GB** is out (Oct 2026, OpenMDW-1.1): 74B total, 9B active, trained with native 2-bit quantization so the GGUF is 22.0 GB, built to fit one 24 GB card. NVIDIA's own vLLM recipe targets A100, H100 and Blackwell; nobody in this guide's sources has run it on a 3090 yet. **JetBrains Mellum2.1**, a 12B-A2.5B coding model, has an official GGUF (7–8 GB, 2026-10-07) and an MTP build (2026-10-30); its benchmark numbers are self-reported. Read each model card before relying on any of them.
+> 📝 **Watch list, re-checked 2026-12-05.** **Qwen4-35B-A3B** shipped on 2026-12-04, Apache-2.0; see [Qwen4-35B-A3B: first look](#qwen4). **MiniMax M4** (2.74T total, 66B active) was announced on 2026-12-03 as API-only, with weights promised "within the next few weeks" and no licence stated yet. **NVIDIA Nemotron 3.5 Bolt** has grown a small member, **E2B** (2026-11-18, about 4 GB at Q4_K_M, post-trained from Gemma 4, NVIDIA's own licence terms), next to the 74B-A9B 24GB build (Oct 2026, 22.0 GB GGUF) that nobody in this guide's sources has run on a 3090 yet. **JetBrains Mellum2.1-12B-A2.5B** now has its Instruct release (2026-11-13, Apache-2.0) and a GGUF; its benchmark numbers are self-reported. **Kimi K3.1-Pro** (2026-11-02) succeeds Kimi K3 at the frontier. Read each model card before relying on any of them.
 
 There are more families than this, and new releases arrive weekly. Treat any table like this one, including this one, as a dated snapshot, and read the model card before you commit to a family.
 
@@ -194,7 +196,7 @@ There are more families than this, and new releases arrive weekly. Treat any tab
 
 > 🎯 **You'll have:** the Qwen size and tag to pull first · about 5 min
 
-Qwen is Alibaba's family of open-weight models. Which line you want depends on your memory. For 8–16 GB, it is **Qwen3.5**, released in February and March 2026: its small models are **0.8B, 2B, 4B and 9B**, all Apache-2.0, taking text and images, with a 256K-token context window. The newer lines (Qwen3.6, Qwen3.8) only ship at 27B and larger. For a 24 GB GPU, two GPUs or a 32 GB+ Mac, the pick is **Qwen3.8-27B** (Aug 2026, 18 GB at 4-bit on Ollama, 19.0 GB as a Q4_K_M GGUF), the newest 27B as of 2026-11-03.
+Qwen is Alibaba's family of open-weight models. Which line you want depends on your memory. For 8–16 GB, it is **Qwen3.5**, released in February and March 2026: its small models are **0.8B, 2B, 4B and 9B**, all Apache-2.0, taking text and images, with a 256K-token context window. The newer lines (Qwen3.6, Qwen3.8) only ship at 27B and larger. For a 24 GB GPU or a 32 GB Mac, the pick is **Qwen3.8-27B** (Aug 2026, 18 GB at 4-bit on Ollama, 19.0 GB as a Q4_K_M GGUF). The newest Qwen of all is **Qwen4-35B-A3B** (4 Dec 2026, Apache-2.0): a mixture-of-experts model that decodes like a 4B. Its 4-bit files are 30–37 GB, but a 20.5B lookup table inside can stay on your SSD, which Unsloth says brings it to a 24 GB card or Mac; with the whole file in memory it wants two 24 GB GPUs or a 64 GB Mac. See [Qwen4 first look](#qwen4); our own tests on it are still running.
 
 | Model | 4-bit size on Ollama | Fits comfortably in | Good for |
 |---|---|---|---|
@@ -203,6 +205,7 @@ Qwen is Alibaba's family of open-weight models. Which line you want depends on y
 | Qwen3.5-4B | 3.3–4.0 GB | 8 GB, with headroom at 16 GB | the everyday local assistant; strong on structured output |
 | Qwen3.5-9B | 6.6–7.6 GB | 16 GB | the quality pick; best local tool-calling at this size |
 | Qwen3.5-27B | 17–20 GB | 24 GB GPU, 32 GB Mac | dense, not mixture-of-experts; prefer Qwen3.8-27B (18 GB, Aug 2026) |
+| **Qwen4-35B-A3B** | 36–37 GB (Ollama); ~20.5 GB + table on SSD (Unsloth `UD-IQ4_XS`) | 24 GB GPU or Mac with the table on SSD; two 24 GB GPUs or a 64 GB Mac for Ollama | the newest Qwen (Dec 2026): MoE, 3.8B active, so fast; 1M context; [first look](#qwen4) |
 
 The sizes are what Ollama downloads for its default tags, which include the vision encoder. Larger Qwen3.5 models (35B-A3B, 122B-A10B, 397B-A17B) are mixture-of-experts and need workstation memory.
 
@@ -244,7 +247,7 @@ It thinks by default; see "Thinking mode" for its sampling presets and switches.
 
 > 🎯 **You'll have:** what Qwen4 changes, whether it fits your machine, and what we still have to test · about 10 min
 
-> 🧪 **Status, 2026-12-05: read, not yet run.** Everything below comes from Qwen's [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), its `config.json`, the [ggml-org GGUF page](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and the [Hugging Face launch post](https://huggingface.co/blog/qwen4) (4 Dec 2026). We have **not** run it on our own machines yet. Still to test: speed and memory on one RTX 3090 with experts offloaded to RAM, on two 3090s, and on a 64 GB Mac; quality against Qwen3.8-27B on our own task set; tool calling and vision; and how long contexts behave in practice. Numbers marked *derived* are worked out from the config, not measured. This section will change when those tests land.
+> 🧪 **Status, 2026-12-05: read, not yet run.** Everything below comes from Qwen's [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), its `config.json`, the GGUF repos (ggml-org, Unsloth), [Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4), Ollama's library, [Artificial Analysis](https://artificialanalysis.ai/models/qwen4-35b-a3b) and the [Hugging Face launch post](https://huggingface.co/blog/qwen4) (4 Dec 2026), each read on 2026-12-05. We have **not** run it on our own machines yet. Still to test: speed and memory on one RTX 3090 with the lookup table on SSD, on two 3090s, and on a 64 GB Mac; quality against Qwen3.8-27B on our own task set; tool calling and vision; and how long contexts behave in practice. Numbers marked *derived* are worked out from the config, not measured. This section will change when those tests land.
 
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) is the first Qwen4 model, and the only one so far. It is a **mixture-of-experts** model that takes text, images and video, licensed **Apache-2.0**, with a **1,048,576-token native context** (no YaRN needed). The name hides a new kind of size: the card lists "35B with 3B activated, plus 20B n-gram embedding and 2B MTP", about 57B stored in all.
 
@@ -265,39 +268,53 @@ It thinks by default; see "Thinking mode" for its sampling presets and switches.
 
 ### Sizes and where it fits
 
-GGUF builds are from `ggml-org/Qwen4-35B-A3B-GGUF`; sizes are from its file list on 2026-12-05.
+The file sizes look big, but a Qwen4 file is two things: the model itself, and the 20.5B lookup table (Unsloth calls it the **engram**). The table is only read a few rows at a time, so it can stay on your SSD and be read on demand. That is what brings Qwen4 down to a 24 GB machine.
 
 | Build | Size | Fits |
 |---|---|---|
-| GGUF `Q2_K` | 27.9 GB | 32 GB of GPU memory, or one 24 GB card with experts in RAM |
-| GGUF `Q4_K_M` | 32.9 GB, + 1.07 GB MTP, + 0.61 GB vision | Two 24 GB cards; a 64 GB Mac; one 24 GB card only with experts offloaded to RAM (*untested*) |
-| GGUF `Q8_0` | 49.0 GB, + 2.01 GB MTP | Two 3090s only at short context; better on 64 GB+ unified memory |
-| MLX `oQ4e` (mlx-community) | not checked yet | Apple Silicon via oMLX (image input, MTP, PLE offload to SSD) |
-| BF16 / FP8 (Qwen) | ~114 GB / FP8 smaller | Data-centre GPUs; the launch post's vLLM and SGLang recipes use one H200 |
+| Ollama `qwen4:35b-a3b` (the `latest` tag) | 36–37 GB | 48 GB of GPU memory or a 64 GB Mac. Needs Ollama **v0.40.21** (2026-12-04) or newer, the first release that names Qwen4 |
+| Unsloth `UD-IQ4_XS` | 32.0 GB: 20.5 GB model + 11.5 GB table | **One 24 GB card or a 24 GB Mac**, with the table on SSD; Unsloth's own recommendation for 24 GB (*untested here*) |
+| Unsloth `UD-Q4_K_XL` | 36.2 GB | Unsloth's pick for 32 GB and Macs, table on SSD; 95.0% against BF16's 95.3% on Unsloth's own 300-question test |
+| Unsloth `UD-IQ3_XXS` | 28.7 GB | Unsloth: about 18 GB of RAM + VRAM with the table on SSD, at short context |
+| ggml-org `Q4_K_M` | 32.9 GB, + 1.07 GB MTP, + 0.61 GB vision | Two 24 GB cards with ~13 GB left for context; a 64 GB Mac |
+| ggml-org `Q8_0` | 49.0 GB, + 2.01 GB MTP | Two 3090s only with a few experts in RAM; better on 64 GB+ unified memory |
+| MLX `oQ4e` / `4bit-text` (mlx-community) | 35.2 GB / 31.3 GB | Apple Silicon. `oQ4e` runs in oMLX with images, MTP and the table on SSD; `4bit-text` is text only |
+| Qwen FP8 / BF16 | 60.2 GB / ~114 GB | Not two 3090s: FP8 is over 48 GB. Data-centre GPUs |
 
-The GGUF needs a llama.cpp build with `qwen4_moe` support ([PR #33626](https://github.com/ggml-org/llama.cpp/pull/33626)). `mlx-lm` support is "on its way" per the launch post, not merged. Neither the post nor the card mentions an Ollama tag yet, so this is a llama.cpp, LM Studio, oMLX or vLLM model for now.
+Unsloth's table for RAM + VRAM together (or unified memory), with the table on SSD: 2-bit 12–16 GB, 3-bit 17–19 GB, **4-bit 21–25 GB**, 5-bit 26–28 GB, 8-bit 41 GB ([Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4), 2026-12-05). These are Unsloth's figures, not ours. What reading the table from SSD costs in speed on a slower drive is one of our open tests.
+
+Sizes are from each repo's file list on 2026-12-05. GGUF needs llama.cpp **v1.1.1 (2026-12-04) or newer**, the release that added Qwen4 ([PR #33626](https://github.com/ggml-org/llama.cpp/pull/33626)). `mlx-lm` support for the language model is "on its way" per the launch post; oMLX and LM Studio (`lmstudio-community/Qwen4-35B-A3B-GGUF`) run it today.
 
 ```bash
-llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M
+ollama run qwen4:35b-a3b                          # 48 GB GPU memory or a 64 GB Mac
+llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS -ngl 99 -fa on \
+  --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --port 8080   # 24 GB: table read from SSD
 ```
 
-**Sampling, from the model card.** Thinking: `temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0`. Non-thinking: `temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5`. vLLM and SGLang use `--reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice`.
+The second command's last three flags are Unsloth's: they map the file instead of loading it, and keep the lookup table off the GPU so it is read from disk as needed (*not yet run here*).
+
+**Speed, as others measured it.** Unsloth reports `UD-Q4_K_XL` decoding at 175 t/s on an RTX 5090 and 91 t/s on an M5 Max, about 1.3× more with MTP drafting. It also reports 131–138 t/s on a 24 GB card with experts in RAM and llama.cpp's `--moe-cache-mib`, against 69–72 t/s without it. Artificial Analysis measured 225 t/s through Alibaba's API. No one has published a 3090 number yet; ours will go here.
+
+**Sampling, from the model card.** Thinking: `temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0`. Non-thinking: `temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5`. Unsloth adds `min_p=0.01` and `presence_penalty=1.5` for its 1- and 2-bit quants, which it found sometimes loop. vLLM and SGLang use `--reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice`.
 
 ### Benchmarks: what we can and can't say
 
-Qwen's card publishes its scores as an image, not text, and its new benchmark versions (Terminal Bench 4.1, FrontierCode-AA 2.0, APEX-Agents v1.1) mostly don't match the ones in the Qwen3.8-27B table above. The card's metadata lists three numbers: **GPQA Diamond 86.9**, **Deep SWE 61.8**, **Terminal Bench 4.1 21.2**. GPQA Diamond is the only one we can line up: Qwen3.8-27B reports 89.2, so on science reasoning the new model is close but not ahead. The launch post says it is "comparable to" the larger Qwen3.8-Flash-Next "or even better in some tasks". All vendor-reported, no independent evaluation yet. Our own comparison on a fixed task set is one of the open tests.
+**The first independent score is in.** [Artificial Analysis](https://artificialanalysis.ai/models/qwen4-35b-a3b) gives Qwen4-35B-A3B (at `xhigh` effort) **25** on its Intelligence Index, the highest of the 17 open-weight models from 4B to 40B parameters it tracks. It also calls the model "very verbose": it spends a lot of output tokens thinking, so set `reasoning_effort` to match the task.
+
+Qwen's own card publishes its scores as an image, and its benchmark versions (Terminal Bench 4.1, FrontierCode-AA 2.0, APEX-Agents v1.1) mostly don't match the Qwen3.8-27B table above. The card's metadata lists **GPQA Diamond 86.9**, **Deep SWE 61.8** and **Terminal Bench 4.1 21.2**. Only GPQA Diamond lines up: Qwen3.8-27B reports 89.2, so on science reasoning the new model is close, not ahead. Those three are vendor-reported. Our own comparison on a fixed task set is still to come.
 
 ### Why this is good, and who it opens the door for
 
-- **Speed on ordinary hardware.** A dense 27B reads all ~19 GB of its 4-bit weights for every token, which caps a 3090 near 49 t/s. Qwen4 reads roughly 2–2.5 GB of weights per token at 4-bit (*derived*), so the bandwidth ceiling is several times higher, and MTP adds more on top. Slower memory hurts it far less: a Mac, an older card or a CPU-RAM split stays usable where a dense 27B crawls.
-- **Offload that actually works.** Because only 8 of 256 experts run per token, the experts can live in system RAM while attention and the shared expert stay on the GPU. That is how a 24 GB card, or a 16 GB one with plenty of RAM, can run a model larger than its VRAM. The PLE table is lookups, so it can sit on disk or in RAM at almost no speed cost.
+- **A 24 GB machine is enough.** The model part of a 4-bit file is about 20 GB; the 20.5B lookup table can be read from SSD. Per Unsloth, a 24 GB card, a 24 GB Mac, or RAM + VRAM adding up to 21–25 GB runs it. That is the hardware most people who run local models already own.
+- **Speed on ordinary hardware.** A dense 27B reads all ~19 GB of its 4-bit weights for every token, which caps a 3090 near 49 t/s. Qwen4 reads roughly 2–2.5 GB of weights per token at 4-bit (*derived*), so the bandwidth ceiling is several times higher, and MTP adds about 1.3×. A Mac, an older card or a CPU-RAM split stays usable where a dense 27B crawls.
+- **Offload that actually works.** Only 8 of 256 experts run per token, so experts can live in system RAM while attention stays on the GPU. That is how a 16 GB card with enough RAM can run it, at 2- or 3-bit.
 - **Long context without a big GPU.** At about 20 KiB per token (*derived*), 128K tokens of context costs about 2.5 GiB, a third of what Qwen3.8-27B needs. Whole books, codebases or long agent transcripts become a home-hardware job.
-- **Thinking you can dial.** `reasoning_effort` lets a quick question skip the `<think>` block and a hard one spend more, which matters most on slow hardware where every token is felt.
-- **Open and free to build on.** Apache-2.0, with official GGUF, MLX, FP8 and BF16 builds on day one and recipes for llama.cpp, MLX, vLLM, SGLang and TRL. Nothing to pay, nothing to sign up for.
+- **Thinking you can dial.** `reasoning_effort` lets a quick question skip the `<think>` block and a hard one spend more. Given how verbose it is at full effort, this matters most on slow hardware.
+- **Open and free to build on.** Apache-2.0, on Ollama, LM Studio, llama.cpp, MLX, vLLM and SGLang within a day of release, with Unsloth GGUFs from 1-bit up. Nothing to pay, nothing to sign up for.
 
-**The honest catch.** "On-device" does not mean small. The Q4_K_M file is 32.9 GB, bigger than Qwen3.8-27B's 19 GB, and it does not fit a 16 GB machine without offloading most of it. It is more accessible in **speed per pound of hardware**, not in disk or total memory. If you have 8–16 GB and no spare RAM, Qwen3.5-4B and 9B are still your models.
+**The honest catch.** The download is still 30–37 GB at 4-bit, and running it in 24 GB depends on reading the table from SSD, which we haven't measured yet. Ollama's tag loads the whole file, so on Ollama it is a 48 GB-or-64 GB-Mac model for now. Below 16 GB of total memory, Qwen3.5-4B and 9B are still your models.
 
-> ✅ **Checkpoint.** You know whether your machine can hold Qwen4-35B-A3B (fully on GPU, split with RAM, or not yet), and that our own measurements are still to come.
+> ✅ **Checkpoint.** You know which Qwen4 build suits your memory (Ollama on 48 GB+, Unsloth `UD-IQ4_XS` with the table on SSD on 24 GB, 2–3-bit with experts in RAM below that), and that our own measurements are still to come.
 
 <!-- section id="huggingface" toc="Hugging Face" kicker="Part 1 · Run Qwen locally" -->
 ## Hugging Face: where the models live
@@ -369,7 +386,7 @@ Always write the tag. A bare `ollama run qwen3.5` pulls the **9B**, about 7 GB, 
 
 **Check that it works:**
 ```bash
-ollama --version                              # expect the latest release (v0.40.14 on 2026-11-03)
+ollama --version                              # expect the latest release (v0.40.21 on 2026-12-04)
 ollama list                                   # models on disk
 ollama ps                                     # what's loaded now, and whether it's on the GPU
 curl -s http://127.0.0.1:11434/api/tags       # the server answers on loopback
@@ -554,12 +571,13 @@ Two hardware facts matter later. The 3090 has no FP8 tensor cores, so FP8 models
 | Qwen3.8-27B Q4_K_M | Dense | 19 GB | ~4 GB | ~61K at f16 KV or ~122K at q8_0 KV (64 KiB per token, same layout as Qwen3.6-27B) | Ceiling ~49 t/s (derived); Qwen3.6-27B at Q3_K_XL measured 32-38 (secondary) |
 | Qwen3.8-27B UD-Q5_K_XL | Dense | 20.9 GB | ~2 GB | ~32K at f16, ~64K at q8_0 (derived) | Ceiling ~45 t/s (derived) |
 | Qwen3.6-35B-A3B | MoE, 3B active | 22.1 GB Q4; 16.8 GB UD-Q3_K_XL | ~0.5-1.5 GB at Q4 | Use Q3_K_XL for long context, or `--n-cpu-moe` | 136.8 t/s at 370 W (secondary) |
+| Qwen4-35B-A3B `UD-IQ4_XS` | MoE, 3.8B active | 32.0 GB file: 20.5 GB model + 11.5 GB lookup table | ~2.5 GB with the table on SSD | Unsloth's pick for 24 GB: table read from SSD (`-ot per_layer_token_embd=CPU`, see [Qwen4 first look](#qwen4)) (*untested here*) | Unsloth: 131–138 t/s on 24 GB with `--moe-cache-mib` (vendor) |
 | Qwen3-Coder-30B-A3B | MoE, 3B active | 18.6 GB Q4_K_M; 17.7 GB UD-Q4_K_XL | ~4-6 GB | Moderate (UNCERTAIN) | Not measured |
 | GLM-4.7-Flash Q4_K_M | MoE, 30B-A3B | 18.3 GB | ~4-5 GB | Compact KV (UNCERTAIN) | Not measured |
 | gpt-oss-20b | MoE, 20.9B total | 14 GB (Ollama) | ~9-10 GB | Large; 128K UNCERTAIN | Not measured |
 | Gemma 4 31B Q4_K_M | Dense, sliding window | 18.3 GB | ~4 GB, minus ~3.6 GB window cache | Tightest: 22.3 GB at 16K (user report); use `-np 1` and q8_0 KV | Ceiling ~51 t/s (derived) |
 
-**The headline pick is Qwen3.8-27B at Q4_K_M.** It leaves room for a useful context window, and a dense 27B is the strongest model that fits comfortably. Pick a 3B-active MoE when you want speed: it reads only the active experts per token, so it decodes several times faster than a dense model of the same file size.
+**The headline pick is Qwen3.8-27B at Q4_K_M, for now.** It leaves room for a useful context window, and a dense 27B is the strongest model we have measured fitting comfortably. Qwen4-35B-A3B with its lookup table on SSD may take this spot: it scores higher on Artificial Analysis's index and decodes far faster, but we haven't run it on a 3090 yet ([Qwen4 first look](#qwen4)). Pick a 3B-active MoE when you want speed: it reads only the active experts per token, so it decodes several times faster than a dense model of the same file size.
 
 Start it with llama.cpp straight from Hugging Face:
 ```bash
@@ -633,7 +651,8 @@ A **dense** model reads all its weights per token, so speed falls as size grows.
 
 | Model | Type | Licence | Sizes (GGUF) | On two 3090s |
 |---|---|---|---|---|
-| Qwen3.6-35B-A3B | MoE, 3B active | Apache-2.0 | Q8_0 36.9 GB | Fits fully, with room for context; the fast pick |
+| **Qwen4-35B-A3B** | MoE, 3.8B active | Apache-2.0 | Q4_K_M 32.9 GB; Q8_0 49.0 GB (ggml-org, 2026-12-05) | Q4_K_M fits with ~13 GB for context, about 640K tokens of KV at f16 (derived, a floor). Q8_0 is 3 GB over: keep a few layers' experts in RAM. The newest Qwen; *untested here* |
+| Qwen3.6-35B-A3B | MoE, 3B active | Apache-2.0 | Q8_0 36.9 GB | Fits fully, with room for context; the fast pick before Qwen4 |
 | Qwen3.5-122B-A10B | MoE, 10B active | Apache-2.0 | UD-IQ3_XXS 44.7 GB; UD-Q3_K_XL 57.0 GB; Q4_K_M 76.5 GB | IQ3_XXS just fits, with about 1 GB for context. Q4 needs experts in system RAM (`--n-cpu-moe`) and 64 GB or more of RAM (derived) |
 | A 70B dense (e.g. Llama 3.3 70B) | Dense | Llama licence | Q4_K_M ~42 GB (secondary) | Fits; about 16 t/s (secondary) |
 | Qwen3.8-Flash-Next | MoE, about 180B total, 10 of 512 experts active | Qwen Community License 1.0 | UD-IQ1_S 72.5 GB; UD-Q4_K_XL 111.3 GB | Never fits in VRAM; experts in RAM need roughly 96–128 GB of system RAM (derived) |
@@ -660,6 +679,8 @@ A 12 GB or 16 GB card runs Qwen3.5 9B at 4-bit with room to spare. gpt-oss-20b (
 ```bash
 llama-server -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q3_K_XL -ngl 99 --n-cpu-moe 20 -fa on --port 8080
 ```
+Qwen4-35B-A3B works the same way with llama.cpp v1.1.1 or newer: `llama-server -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M -ngl 99 --cpu-moe -fa on --port 8080`, with 48 GB or more of system RAM to hold the experts (derived, *untested*). Only 3.8B weights are read per token, so it suffers less from RAM speed than a dense model would.
+
 `--n-cpu-moe N` keeps the MoE weights of the first N layers on the CPU. Start with N high enough that it loads, then lower it step by step until VRAM is nearly full. `--cpu-moe` moves all of them. Expect a big slowdown against a full GPU fit; how big depends on your RAM speed.
 
 ### Buying a used 3090
@@ -824,7 +845,9 @@ The Apple column is derived: the GPU-only formats run on CUDA engines, which don
 
 > 🎯 **You'll have:** thinking switched on or off on purpose, with sampling set for your task · about 10 min
 
-Qwen3.5 4B and 9B, and Qwen3.8-27B, reason out loud in a `<think>` block before answering. It helps with maths, planning and tricky instructions. It costs time, and a long reasoning trace can run into the output-token limit, so raise that limit when thinking is on. For extraction, classification, chat and tool calls, turn it off.
+Qwen3.5 4B and 9B, Qwen3.8-27B and Qwen4-35B-A3B reason out loud in a `<think>` block before answering. It helps with maths, planning and tricky instructions. It costs time, and a long reasoning trace can run into the output-token limit, so raise that limit when thinking is on. For extraction, classification, chat and tool calls, turn it off.
+
+**Qwen4-35B-A3B thinks by default too, with four levels.** `reasoning_effort` takes `xhigh`, `high` (the default), `low` or `off`, and `enable_thinking=False` is the same as `off`. Its card gives thinking `temperature=1.0, top_p=0.95, top_k=20, min_p=0, presence_penalty=0` and non-thinking `temperature=0.7, top_p=0.8, top_k=20, min_p=0, presence_penalty=1.5`. On vLLM or SGLang use `--reasoning-parser qwen4` (model card, checked 2026-12-05).
 
 **Qwen3.8-27B adds two switches.** `reasoning_effort` tunes how long it thinks, and `preserve_thinking` (on by default) keeps the reasoning from earlier turns in the conversation, which helps agents stay consistent but uses context. Turn it off with `"chat_template_kwargs": {"preserve_thinking": false}` on a vLLM or SGLang server (Qwen3.8-27B model card, checked 2026-11-03).
 
@@ -846,7 +869,7 @@ At each step the model gives every possible next token a probability. Sampling s
 - **min_p** drops any token less likely than min_p times the top token's probability. 0 turns it off.
 - **presence_penalty** pushes down any token that has already appeared, which fights loops. **repetition_penalty** (llama.cpp and Ollama call it `repeat_penalty`) scales down repeated tokens; 1.0 turns it off.
 
-**What Qwen recommends.** The settings differ by model, so use the ones from your model's card. The [Qwen3.5-9B model card](https://huggingface.co/Qwen/Qwen3.5-9B) gives these (checked 2026-10-16):
+**What Qwen recommends.** The settings differ by model, so use the ones from your model's card. The [Qwen3.5-9B model card](https://huggingface.co/Qwen/Qwen3.5-9B) gives these (re-checked 2026-12-05, unchanged):
 
 | Mode and task | temperature | top_p | top_k | min_p | presence_penalty | repetition_penalty |
 |---|---|---|---|---|---|---|
@@ -907,17 +930,17 @@ For one person on one machine, start with Ollama. Add the others when a specific
 
 ### Runtimes on a PC
 
-On Windows and Linux with an NVIDIA card, the field is wider. The table was checked on 16 October 2026; llama.cpp v0.8.0 (28 October) added `-sm tensor` and MTP/DFlash speculative decoding since, so the field moves fast.
+On Windows and Linux with an NVIDIA card, the field is wider. The table was re-checked against each project's docs on 2026-12-05; llama.cpp v0.8.0 (28 October) added `-sm tensor`, and v1.1.1 (4 December) added Qwen4, so the field moves fast.
 
 | Runtime | OS | Best for | Multi-GPU | Formats |
 |---|---|---|---|---|
 | Ollama | Windows 10 22H2+ (driver 551.61+), Linux, macOS | The easiest start | Automatic; pin cards with `CUDA_VISIBLE_DEVICES` (UUIDs) | GGUF |
-| llama.cpp | Windows prebuilt CUDA builds; Linux | Control, benchmarking, `--n-cpu-moe` offload | `-sm`, `-ts`, `-mg` flags | GGUF |
+| llama.cpp | Windows prebuilt CUDA builds; Linux | Control, benchmarking, `--n-cpu-moe` offload | `-sm layer` (default) or `-sm tensor` (experimental; `row` is deprecated), plus `-ts` and `-mg` | GGUF |
 | LM Studio | Windows x64 (AVX2) or ARM, Linux AppImage, macOS | A GUI plus a server (examples use port 1234) | Per-GPU on/off; CUDA tensor parallel in recent builds | GGUF; MLX on Mac |
 | vLLM | Linux only (Windows through WSL2) | Batching, many agents at once ([vLLM vs Ollama](#vllm)) | Tensor and pipeline parallel | AWQ, GPTQ, INT8, GGUF (experimental plugin); FP8/FP4 weight-only on a 3090 |
 | SGLang | Linux, CUDA 13 only | Serving, structured output | `--tp-size` | AWQ, GPTQ, FP8 (Ampere support UNCERTAIN) |
 | ExLlamaV3 + TabbyAPI | Windows (triton-windows), Linux | Quality per GB on a 24 GB card; API on port 5000 | Tensor and expert parallel | EXL3 |
-| KoboldCpp | Windows exe, Linux binary | One file to run; API on port 5001 | UNCERTAIN | GGUF |
+| KoboldCpp | Windows exe, Linux binary | One file to run; API on port 5001 | CUDA only: `--usecuda` spreads across all NVIDIA cards, `--tensor_split` sets the ratio | GGUF |
 
 > ⚠ **llama-server moved its default port.** It now listens on 127.0.0.1:9931, not 8080. Pass the port every time so your scripts don't break, for example `llama-server -m model.gguf --host 127.0.0.1 --port 8080`.
 
@@ -1002,6 +1025,8 @@ Red Hat tested both on one A100 40 GB with Llama 3.1 8B at 16-bit, from 1 to 256
 
 ### Qwen3.8-27B on two RTX 3090s with vLLM
 
+> 📝 **What about Qwen4 in vLLM on two 3090s?** Not yet. Qwen's FP8 build is 60.2 GB, over 48 GB. The one build under 48 GB we found is a third-party NVFP4 at 46.9 GB, which leaves almost nothing for the KV cache, and a 3090 only runs FP4 as weight-only. Community 4-bit (W4A16) builds exist but are unsized and unverified here. On two 3090s, run Qwen4 in llama.cpp or Ollama for now ([Qwen4 first look](#qwen4)).
+
 > ◆ **Untested on a 3090 here.** Qwen's own vLLM recipe lists RTX 5090, Blackwell, Intel Arc and Ascend setups, with no Ampere example. The pieces below are each documented for Ampere, but this exact combination hasn't been run for this guide yet. Treat it as a starting point and check the server log.
 
 On a 3090, vLLM can run 4-bit AWQ or GPTQ through its Marlin kernels, and FP8 checkpoints as weight-only FP8 (W8A16, also Marlin). Native FP8 maths needs compute capability 8.9 or newer (vLLM quantization docs, checked 2026-11-03). Two options fit 48 GB:
@@ -1011,7 +1036,7 @@ On a 3090, vLLM can run 4-bit AWQ or GPTQ through its Marlin kernels, and FP8 ch
 ```bash
 uv venv --python 3.12 --seed --managed-python   # vLLM's recommended install; Linux only
 source .venv/bin/activate
-uv pip install vllm --torch-backend=auto          # v0.33.0 is the latest release (2026-11-02)
+uv pip install vllm --torch-backend=auto          # v0.34.0 is the latest release (2026-11-16)
 vllm download-kernels
 vllm serve cyankiwi/Qwen3.8-27B-AWQ-INT4 \
   --tensor-parallel-size 2 \
@@ -1134,7 +1159,7 @@ Short tests flatter every machine, because the context is empty. `-d` (depth) fi
 llama-bench -m model.gguf -p 512 -n 128 -ngl 99 -fa on -d 0,8192,32768
 ```
 
-Flags checked against the llama-bench README on 2026-10-16 (before llama.cpp v0.8.0; re-check on your build).
+Flags re-checked against the llama-bench README on 2026-12-05 (llama.cpp v1.1.1): all still exist, `-fa` takes `on`, `off` or `auto`, and `-sm` now also accepts `tensor`.
 
 ### Check that it is really on the GPU
 
@@ -1572,7 +1597,7 @@ A single shared collection plus filtered search on `source_agent`, `trust_level`
 
 **Qdrant has a 2026 CVE that hits this exact setup.** **CVE-2026-25628** (CVSS 8.5): the unauthenticated `/logger` endpoint accepts an attacker-controlled log path, which allows arbitrary file writes and config override, with potential master-key escalation in containers, in Qdrant 1.15.5 and earlier. Mitigations:
 
-- **Upgrade.** 1.15.6 fixes this one, but run the **latest** release, v1.20.0 on 2026-11-03.
+- **Upgrade.** 1.15.6 fixes this one, but run the **latest** release, v1.20.3 on 2026-12-01.
 - **Bind to loopback** (or to a private mesh-network interface only), as in the `docker run` above. Keep both 6333 and 6334 off every other interface.
 - **Set both an API key and a master key.**
 - **Do not expose the Web UI.** The dashboard is for you, on your machine.
@@ -1591,7 +1616,7 @@ A single shared collection plus filtered search on `source_agent`, `trust_level`
 
 `doobidoo/mcp-memory-service` is an HTTP server with a sqlite-vec or Qdrant backend. It supports multi-agent sharing through an `X-Agent-ID` header and uses local ONNX embeddings by default, for sub-5ms semantic search.
 
-> ⚠ **Pin the version.** Pin **≥ v11.15.0** (2026-10-03), which refuses to bind a non-loopback address; the latest is v12.5.0 (2026-11-03). Releases before v11.11.0 carry GHSA-7crr-2r7w-cpfm and GHSA-2hh8-qjxc-43x3. Keep `MCP_API_KEY` set and the host on 127.0.0.1, the same loopback discipline Part 1 applies to Ollama.
+> ⚠ **Pin the version.** Pin **≥ v11.15.0** (2026-10-03), which refuses to bind a non-loopback address; the latest is v13.2.2 (2026-12-04). Releases before v11.11.0 carry GHSA-7crr-2r7w-cpfm and GHSA-2hh8-qjxc-43x3. Keep `MCP_API_KEY` set and the host on 127.0.0.1, the same loopback discipline Part 1 applies to Ollama.
 
 ```bash
 git clone https://github.com/doobidoo/mcp-memory-service.git
@@ -1697,7 +1722,7 @@ Part 1's "Keep it on your machine" gave the five rules: loopback only, latest ve
 - **CVE-2024-37032, "Probllama"** (Wiz, disclosed May 5, 2024). A path-traversal bug in the model-pull and registry mechanism chained to unauthenticated remote code execution as root. Fixed in version 0.1.34, released May 7, 2024. Wiz counted "over 1,000 Ollama exposed instances hosting numerous AI models without any protection." The Docker default, running as root and bound to `0.0.0.0`, made it worse.
 - **CVE-2026-7482, "Bleeding Llama"** (Cyera, CVSS 3.1 of 9.1, CVSS 4.0 of 8.8). A heap out-of-bounds *read* in the GGUF model loader: `WriteTo()` trusted attacker-declared tensor shapes. It is an information leak, not code execution, but what leaks is exactly what matters on a shared box: environment variables, API keys, system prompts and other users' conversation data, pulled out through `/api/create` and `/api/push`. Cyera described roughly 300,000 Ollama servers exposed on the public internet as "immediately and broadly exploitable – no credentials required." Disclosed February 2, fixed February 25 in Ollama 0.17.1, published May 1, 2026.
 
-> ⚠ **The floor moved.** "Keep Ollama at 0.17.1 or later" fixed one bug and is no longer a safe-version statement. CERT/CC VU#518910, CVE-2026-5757, describes a second GGUF heap leak, this time in the quantization engine: upload a crafted model, read heap, push it out through the registry API. As of the note's 2026-04-22 revision the vendor was unreachable and "a patch is not yet available"; the current status is unverified. The advice does not depend on it: run the latest Ollama (v0.40.14 on 2026-11-03), keep it on `127.0.0.1`, and restrict who can create or push models.
+> ⚠ **The floor moved.** "Keep Ollama at 0.17.1 or later" fixed one bug and is no longer a safe-version statement. CERT/CC VU#518910, CVE-2026-5757, describes a second GGUF heap leak, this time in the quantization engine: upload a crafted model, read heap, push it out through the registry API. As of the note's 2026-04-22 revision the vendor was unreachable and "a patch is not yet available"; the current status is unverified. The advice does not depend on it: run the latest Ollama (v0.40.21 on 2026-12-04), keep it on `127.0.0.1`, and restrict who can create or push models.
 
 ### The GGUF-parser attack class
 
@@ -1816,7 +1841,7 @@ Two measurements rewrite the stages above. **Memory.** On a 32 GB Mac, Ollama's 
 
 ### Caveats specific to this part
 
-- **The M4 speed numbers are estimates.** No direct, attributable measurement of Qwen3.5 on a base M4 16 GB exists in public sources (re-checked 2026-10-16). The closest hard evidence is dense-model proxies in llama.cpp discussion #4167: a base M4 running LLaMA-7B Q4_0 at 24.11 tokens per second, and an M4 Mac mini with 24 GB logging `llama3.2:3b` Q4_K_M at 45.95 and `qwen2.5-coder:7b` Q4_K_M at 22.60. Those imply an effective 92–106 GB/s, 77–88% of the 120 GB/s peak. Scaling by file size (the guide's own arithmetic) gives roughly 27–31 tokens per second for the 4B and 14–16 for the 9B; the planning ranges are about 25–35 and 13–18. Qwen3.5 is a hybrid architecture, so the dense proxy is not exact; MLX and MTP paths are unmeasured here. Benchmark your own box with `ollama ps` and real prompts.
+- **The M4 speed numbers are estimates.** No direct, attributable measurement of Qwen3.5 on a base M4 16 GB exists in public sources (re-checked 2026-12-05 in llama.cpp discussion #4167). The closest hard evidence is dense-model proxies in llama.cpp discussion #4167: a base M4 running LLaMA-7B Q4_0 at 24.11 tokens per second, and an M4 Mac mini with 24 GB logging `llama3.2:3b` Q4_K_M at 45.95 and `qwen2.5-coder:7b` Q4_K_M at 22.60. Those imply an effective 92–106 GB/s, 77–88% of the 120 GB/s peak. Scaling by file size (the guide's own arithmetic) gives roughly 27–31 tokens per second for the 4B and 14–16 for the 9B; the planning ranges are about 25–35 and 13–18. Qwen3.5 is a hybrid architecture, so the dense proxy is not exact; MLX and MTP paths are unmeasured here. Benchmark your own box with `ollama ps` and real prompts.
 - **Qwen3.5 tooling is new.** Some sources noted GGUF and vision (`mmproj`) edge cases in Ollama; the official library lists `qwen3.5:4b` and `:9b` as natively runnable. Verify on your installed version.
 - **KV-cache quantization isn't free on Metal.** Expect a possible 5–10% decode slowdown, and test quality on multimodal or high-GQA models before committing.
 - **The MCP ecosystem moves fast.** Client HTTP transports, Mem0's API (a v2 overhaul in 2026) and OpenMemory's transport (SSE to streamable HTTP) are all in flux. Pin versions and re-check config syntax.
@@ -1911,7 +1936,7 @@ The toy below is one weight, one example and one step at a time. It isn't Qwen, 
   Read `max_recommended_working_set_size`. On a 16 GB Apple Silicon Mac it measured **≈11.8 GiB**, about 75% of RAM.
 - **NVIDIA:** run `nvidia-smi` and read the memory column. Close the browser and anything else using the GPU first.
 
-**What fits, Qwen3.5 and Qwen3.8 LoRA (Unsloth figures, checked 2026-10-16):**
+**What fits, Qwen3.5 and Qwen3.8 LoRA (Unsloth figures, re-checked 2026-12-05, unchanged):**
 
 | Machine | Realistic target | Evidence |
 |---|---|---|
@@ -1921,6 +1946,7 @@ The toy below is one weight, one example and one step at a time. It isn't Qwen, 
 | NVIDIA 24 GB | 9B, tight | Unsloth bf16 LoRA: 9B ≈ 22 GB |
 | NVIDIA 32 GB (RTX 5090) | 9B, with headroom | Unsloth bf16 LoRA: 9B ≈ 22 GB; 27B ≈ 56 GB does not fit |
 | 2× 24 GB (two 3090s) | 9B on one card; a split across both is UNCERTAIN | Unsloth multi-GPU uses `device_map = "balanced"`. How well it works on the Qwen3.5 hybrids is UNCERTAIN |
+| Qwen4-35B-A3B | not measured | Unsloth has a [recipe](https://unsloth.ai/docs/models/qwen4/train): attention LoRA only, experts and lookup table frozen, NVIDIA GPU, starting at 1,024 tokens and batch 1. It publishes no memory figure for Qwen4; its older Flash-Next test needed a 96 GB card, so plan on far more than 48 GB until someone measures it |
 | Qwen3.5-27B or Qwen3.8-27B, any machine above | does not fit | Unsloth bf16 LoRA: 27B ≈ 56 GB, more than 48 GB (Qwen3.8-27B is the same size, 27.78B; estimated, not measured) |
 | Mac 16 GB | 0.8B / 2B; 4B on a 4-bit base, tight | ~11.8 GiB GPU budget (measured) |
 | Mac 24 GB | 4B on a 4-bit base | *Secondary:* 4B LoRA peaks of ~10.5–15 GB on 24 GB Macs |
@@ -2271,7 +2297,7 @@ Start with the research, then the tools.
 
 This guide shows you how to run and change a model. This section shows you where to learn how one works, using only free courses, videos and code.
 
-> 📝 **Checked 2026-10-16.** Every link below returned a page on that date, and each free status is what the resource itself says. Courses change their terms, so check before you plan around one. Lengths marked *secondary* come from titles or third-party listings, not the resource itself.
+> 📝 **Re-checked 2026-12-05.** Every link below returned a page on that date, and each free status is what the resource itself says. Courses change their terms, so check before you plan around one. Lengths marked *secondary* come from titles or third-party listings, not the resource itself.
 
 ### Pick a starting track
 
@@ -2360,7 +2386,7 @@ If you'll run models on a PC, learn the basics of Linux first or alongside: free
 |---|---|---|---|---|
 | [Agents Course](https://huggingface.co/learn/agents-course) | Hugging Face | Units 0–4 plus 3 bonus units | Tool use, agent loops, frameworks | Free, including the certificate |
 | [Open-Source AI Cookbook](https://huggingface.co/learn/cookbook) | Hugging Face | Notebooks; length varies | Worked recipes for RAG, agents and evaluation | Free |
-| [Short courses](https://www.deeplearning.ai/short-courses/) | DeepLearning.AI | 49 min to 2h each | Single topics such as agents and RAG | Free only "for a limited time during beta" |
+| [Short courses](https://www.deeplearning.ai/courses/) | DeepLearning.AI | 49 min to 2h each | Single topics such as agents and RAG | Unclear: the old "free during beta" page now redirects to a catalogue with plans and pricing (2026-12-05); check each course |
 
 ### Track 6 · University courses (a full term each)
 
@@ -2614,6 +2640,7 @@ Plain-English meanings for the terms this guide uses. Linked terms jump to the s
 | [DWQ](#faster) | MLX learned quantization. It tunes the quantized scales against the full-precision model to recover quality. |
 | [Embedding](#embed) | A list of numbers that stands for the meaning of a text. Similar texts get nearby vectors. This guide uses Qwen3-Embedding-0.6B at 1024 dimensions. |
 | EXL3 | The GPU quant format of ExLlamaV3, served by TabbyAPI. Aimed at quality per GB on 24 GB cards; 3090 support rests on one user report. |
+| [Engram (n-gram lookup table)](#qwen4) | Unsloth's name for Qwen4's 20.5B per-layer n-gram embedding table. Each token reads only a few rows of it, so it can stay on an SSD and be read on demand, which is how a 30–37 GB Qwen4 file runs in about 24 GB of memory. |
 | [Fill-in-the-middle](#models) | A code-completion mode: the model gets the text before and after the cursor and writes the gap. |
 | [Fine-tuning](#basics) | Training an existing model further on your own examples. |
 | Flash attention | A faster, lower-memory way to compute attention. Ollama needs it on before it will quantize the KV cache. |
@@ -2641,9 +2668,11 @@ Plain-English meanings for the terms this guide uses. Linked terms jump to the s
 | [PCIe](#nvidia-pc) | The slot and link that connect a GPU to the motherboard. Between two consumer GPUs without NVLink, it carries all their traffic. |
 | [Perplexity](#quant) | How surprised a model is by sample text, measured from its own predictions. Lower is better. Used with KLD to measure what quantization costs. |
 | [Pipeline parallel](#vllm) | Splitting a model across GPUs by whole layers, so each card runs its block in turn. It raises throughput with many requests, not the speed of one answer. |
+| [PLE (per-layer n-gram embedding)](#qwen4) | Qwen's name for the engram: a lookup table in Qwen4's second layer, keyed on the last two and three tokens. |
 | Prefill | The phase that reads the whole prompt before the first output token. Long prompts make it the slow part. |
 | [Prefix caching](#vllm) | Keeping the KV cache for a prompt's shared beginning, such as a system prompt, so the next request skips recomputing it. |
 | [QLoRA](#lora) | LoRA on top of a 4-bit quantized base model, to cut training memory. Unsloth doesn't recommend it for Qwen3.5. |
+| [QSA (Qwen Sparse Attention)](#qwen4) | Qwen4's attention layer: each token attends to at most about 2,048 tokens picked by an indexer, so attention cost stops growing with context length. |
 | [Quantization](#quant) | Storing weights in fewer bits, such as 4-bit, to cut memory and speed up decode at some cost in quality. Q4_K_M is a common GGUF 4-bit type. |
 | [RAG](#rag) | Retrieval-augmented generation. Search your own documents, then hand the best passages to the model with the question. |
 | [Reranker](#embed) | A model that scores each query and document pair to reorder search results more precisely than vector search. |
@@ -2664,7 +2693,7 @@ Plain-English meanings for the terms this guide uses. Linked terms jump to the s
 <!-- section id="sources" toc="Sources" kicker="Reference" -->
 ## Sources
 
-Every version, number and command in this guide traces to one of these, checked between 2026-10-15 and 2026-11-03; the section gives the date where it matters.
+Every version, number and command in this guide traces to one of these, checked between October and December 2026; the section gives the date where it matters.
 
 - Running: [Ollama docs](https://docs.ollama.com/) (quickstart, GPU, import), [Ollama Qwen3.5 tags](https://ollama.com/library/qwen3.5/tags), [Hugging Face `hf` CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli), [Hub + Ollama](https://huggingface.co/docs/hub/en/ollama), [Qwen docs](https://qwen.readthedocs.io/en/latest/), [QwenLM release notes](https://github.com/QwenLM/Qwen3.8)
 - Hardware and PC runtimes: NVIDIA [RTX 3090 / 3090 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/), [RTX 4060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/), [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/), [CUDA GPUs](https://developer.nvidia.com/cuda-gpus), [CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html); llama.cpp [CUDA scoreboard](https://github.com/ggml-org/llama.cpp/discussions/15013), [releases](https://github.com/ggml-org/llama.cpp/releases), [build](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md), [server](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md), [llama-bench](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md); Ollama [GPU](https://docs.ollama.com/gpu), [FAQ](https://docs.ollama.com/faq), [context length](https://docs.ollama.com/context-length), [Linux](https://docs.ollama.com/linux), [Windows](https://docs.ollama.com/windows), [Docker](https://docs.ollama.com/docker), [issue #14259](https://github.com/ollama/ollama/issues/14259); vLLM [GPU install](https://docs.vllm.ai/en/latest/getting_started/installation/gpu.html), [quantization](https://docs.vllm.ai/en/latest/features/quantization/), [parallelism](https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html); [ExLlamaV3](https://github.com/turboderp-org/exllamav3), [TabbyAPI](https://github.com/theroyallab/tabbyAPI), [SGLang](https://docs.sglang.io/get_started/install.html), [KoboldCpp](https://github.com/LostRuins/koboldcpp), [text-generation-webui](https://github.com/oobabooga/text-generation-webui), [Open WebUI](https://docs.openwebui.com/getting-started/quick-start/), [LM Studio requirements](https://lmstudio.ai/docs/app/system-requirements); secondary benchmarks: [XiongjieDai](https://github.com/XiongjieDai/GPU-Benchmarks-on-LLM-Inference), [club-3090](https://github.com/noonghunna/club-3090/blob/master/docs/HARDWARE.md), [jeanfbrito power sweep](https://jeanfbrito.github.io/posts/rtx-3090-power-limit-sweet-spot/)
@@ -2683,7 +2712,7 @@ Every version, number and command in this guide traces to one of these, checked 
 - **Nothing here was benchmarked on one fixed machine.** The memory figures come from vendor tables, one measured MLX budget on a 16 GB Mac, and labelled secondary reports. Measure your own peak.
 - **This field moves monthly.** `mlx-lm`, Unsloth, `transformers` and Ollama all changed Qwen3.5 support during 2026. Re-check versions before following a command.
 - **Untested paths are labelled.** Attention-only LoRA keys in `mlx-lm`, the fused-safetensors-to-Ollama import, and Unsloth's Mac path for Qwen3.5 are not proven here.
-- **The landscape tables are a snapshot, dated 2026-10-15, with Qwen3.8, Mistral Large 4 and the watch list re-checked 2026-11-03.** Model families, sizes and licenses change weekly. Every other row was checked against a model card or Ollama's library page on 2026-10-15; the watch list under the tables names what wasn't. Re-check the model card before you commit to a family.
+- **The landscape tables are a snapshot, re-checked 2026-12-05 for new releases and licence changes** (rows first written 2026-10-15; Qwen4, Inkling-2-Mini and the watch list added then). Model families, sizes and licenses change weekly. Every other row was checked against a model card or Ollama's library page on 2026-10-15; the watch list under the tables names what wasn't. Re-check the model card before you commit to a family.
 - **Part 4 is deliberately conceptual.** It explains the research and names the tools. It does not provide prompt sets, harmful examples or step-by-step editing code.
 - **A tuned model is still a language model.** It can be confidently wrong. Keep validators and human review wherever mistakes cost something.
 
