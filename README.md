@@ -36,6 +36,6 @@ The page uses an editorial layout modelled on the Raw Thought reader: flat paper
 
 ## License
 
-MIT. Qwen model weights (Qwen3.5, Qwen3.8-27B, Qwen4-35B-A3B) are Apache-2.0 and are not included here.
+MITNC-1.0. Qwen model weights (Qwen3.5, Qwen3.8-27B, Qwen4-35B-A3B) are Apache-2.0 and are not included here.
 
 100% local · no paid API · made for neurodivergent builders 🐺
